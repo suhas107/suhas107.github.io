@@ -54,3 +54,68 @@
   .tilt { rotate: none; }
 }
 @media (pointer: coarse) { .sweep i { filter: none; opacity: .8; } }
+
+/* ==========================================================================
+   Phone extras: touch particles, tap sparks, scroll-in 3D, swipe carousel,
+   thumb dock, progress bar.
+   ========================================================================== */
+.sparks { position: fixed; inset: 0; z-index: 130; pointer-events: none; }
+
+.progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 70; pointer-events: none;
+  background: var(--gold-grad); transform-origin: 0 50%; transform: scaleX(var(--p, 0));
+}
+.pro-open .progress { opacity: 0; }
+
+/* cards swing in as they scroll into view (touch screens) */
+@media (pointer: coarse) {
+  .minis, .projects { perspective: 900px; }
+  .swing { rotate: 1 0 0 16deg; opacity: .35; transition: rotate .9s cubic-bezier(.2, .8, .2, 1), opacity .9s; }
+  .swing.is-in-view { rotate: 1 0 0 0deg; opacity: 1; }
+  .swing.tilt-shine::after {
+    opacity: 1; background: linear-gradient(105deg, transparent 35%, rgba(246, 224, 164, .22) 50%, transparent 65%);
+    transform: translateX(-120%); transition: transform 1.1s .25s cubic-bezier(.3, .7, .2, 1);
+  }
+  .swing.is-in-view.tilt-shine::after { transform: translateX(120%); }
+}
+
+/* "More builds" becomes a swipe carousel on phones */
+@media (max-width: 640px) {
+  .minis {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 18px; scrollbar-width: none;
+  }
+  .minis::-webkit-scrollbar { display: none; }
+  .mini { flex: 0 0 84%; scroll-snap-align: center; }
+  .swipe-hint { display: flex; align-items: center; gap: 10px; margin: -4px 0 14px; font: 500 .66rem/1 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+  .swipe-hint i { font-style: normal; animation: nudge 1.4s ease-in-out infinite; }
+  .dots-row { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+  .dots-row b { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background .3s, width .3s; }
+  .dots-row b.on { background: var(--gold); width: 18px; border-radius: 99px; }
+}
+@media (min-width: 641px) { .swipe-hint, .dots-row { display: none; } }
+@keyframes nudge { 50% { transform: translateX(6px); } }
+
+/* thumb dock */
+.dock { display: none; }
+@media (max-width: 860px) {
+  .dock {
+    display: flex; position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 65;
+    transform: translate(-50%, 0); gap: 2px; padding: 6px; border-radius: 99px;
+    background: rgba(17, 12, 19, .82); border: 1px solid rgba(216, 178, 92, .28);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
+    transition: transform .45s var(--ease), opacity .45s;
+  }
+  .dock.is-hidden, .pro-open .dock { transform: translate(-50%, 140%); opacity: 0; }
+  .dock a, .dock button {
+    display: grid; place-items: center; gap: 3px; min-width: 56px; padding: 7px 8px; border-radius: 99px;
+    font: 500 .56rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .dock span { font-size: 1rem; line-height: 1; color: var(--ink); }
+  .dock .on { color: var(--gold-hi); background: rgba(216, 178, 92, .12); }
+  .dock button[aria-pressed="true"] { color: #fff; background: rgba(255, 61, 139, .22); }
+  .lights-btn { display: none; }
+  .lights-hint { bottom: 86px !important; }
+}

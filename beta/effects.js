@@ -11,14 +11,14 @@
   /* ---------- 1. SUHAS NETHI in gold particles ---------- */
   function particleName() {
     const name = $('.hero__name'), copy = $('.hero__copy');
-    if (!name || !copy || !fine) return;
+    if (!name || !copy) return;
     const words = $$('.word', name);
     if (!words.length) return;
 
     const canvas = document.createElement('canvas');
     canvas.className = 'pname'; canvas.setAttribute('aria-hidden', 'true');
     const hint = document.createElement('span');
-    hint.className = 'pname-hint'; hint.textContent = 'Move through the name · click to scatter';
+    hint.className = 'pname-hint'; hint.textContent = fine ? 'Move through the name · click to scatter' : 'Touch the name · tap to scatter';
     copy.append(canvas, hint);
     const ctx = canvas.getContext('2d');
     const PAD = 70;
@@ -48,7 +48,7 @@
         if (outline) { o.lineWidth = 2.5; o.strokeStyle = '#fff'; o.strokeText(w.textContent, x, base); }
         else { o.fillStyle = '#fff'; o.fillText(w.textContent, x, base); }
         const data = o.getImageData(0, 0, W, H).data;
-        const gap = outline ? 3 : Math.max(3, Math.round(parseFloat(cs.fontSize) / 60));
+        const gap = fine ? (outline ? 3 : Math.max(3, Math.round(parseFloat(cs.fontSize) / 60))) : (outline ? 2 : 3);
         for (let y = 0; y < H; y += gap) for (let xx = 0; xx < W; xx += gap) {
           if (data[(y * W + xx) * 4 + 3] > 140) {
             const t = Math.random();
@@ -81,16 +81,19 @@
     }
     const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
 
-    addEventListener('pointermove', e => {
+    const aim = (x, y) => {
       if (!html.classList.contains('particles-on')) return;
       const r = canvas.getBoundingClientRect();
-      mx = e.clientX - r.left; my = e.clientY - r.top;
+      mx = x - r.left; my = y - r.top;
       if (mx > -120 && mx < W + 120 && my > -120 && my < H + 120) wake();
-    }, { passive: true });
+    };
+    addEventListener('pointermove', e => aim(e.clientX, e.clientY), { passive: true });
+    addEventListener('touchmove', e => { const t = e.touches[0]; if (t) aim(t.clientX, t.clientY); }, { passive: true });
+    addEventListener('touchend', () => { mx = my = -9999; wake(); }, { passive: true });
     $('.hero').addEventListener('click', e => {
       if (!html.classList.contains('particles-on') || e.target.closest('a, button')) return;
       for (const p of P) { const a = Math.random() * Math.PI * 2, v = 10 + Math.random() * 26; p.vx += Math.cos(a) * v; p.vy += Math.sin(a) * v; }
-      wake();
+      buzz(18); wake();
     });
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (html.classList.contains('particles-on')) { build(); wake(); } }, 200); });
 
@@ -171,7 +174,7 @@
     w.innerHTML = '<span></span><span></span>'; document.body.appendChild(w);
     let busy = false;
     document.addEventListener('click', e => {
-      const a = e.target.closest('.nav__links a[href^="#"], .menu a[href^="#"], .hero__cta a[href^="#"]');
+      const a = e.target.closest('.nav__links a[href^="#"], .menu a[href^="#"], .hero__cta a[href^="#"], .dock a[href^="#"]');
       if (!a || busy || a.getAttribute('href') === '#top') return;
       busy = true; w.classList.add('is-closed');
       setTimeout(() => w.classList.remove('is-closed'), 620);
@@ -179,7 +182,95 @@
     }, true);
   }
 
-  const go = () => { particleName(); scramble(); sweeps(); tilt(); wipes(); };
+
+  const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  window.__buzz = buzz;
+
+  /* ---------- 6. gold sparks wherever you tap ---------- */
+  function sparks() {
+    const c = document.createElement('canvas'); c.className = 'sparks'; c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    const x = c.getContext('2d'); let S = [], on = false, dpr = 1;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * dpr; c.height = innerHeight * dpr; c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px'; };
+    size(); addEventListener('resize', size);
+    const loop = () => {
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight);
+      S = S.filter(s => (s.l -= .028) > 0);
+      for (const s of S) {
+        s.vy += .18; s.vx *= .97; s.x += s.vx; s.y += s.vy;
+        x.globalAlpha = Math.max(0, s.l); x.fillStyle = s.c;
+        x.beginPath(); x.arc(s.x, s.y, s.r * s.l + .4, 0, 6.283); x.fill();
+      }
+      x.globalAlpha = 1;
+      if (S.length) requestAnimationFrame(loop); else { on = false; x.clearRect(0, 0, innerWidth, innerHeight); }
+    };
+    addEventListener('pointerdown', e => {
+      if (html.classList.contains('pro-open') && !e.target.closest('.pro')) return;
+      const n = e.pointerType === 'mouse' ? 10 : 16;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, v = 1.5 + Math.random() * 4.5;
+        S.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: 1.2 + Math.random() * 2.2, l: 1, c: Math.random() < .8 ? '#f6e0a4' : '#ff3d8b' });
+      }
+      if (!on) { on = true; requestAnimationFrame(loop); }
+    }, { passive: true });
+  }
+
+  /* ---------- 7. reading progress bar ---------- */
+  function progress() {
+    const b = document.createElement('div'); b.className = 'progress'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b);
+    const set = () => { const h = document.documentElement.scrollHeight - innerHeight; b.style.setProperty('--p', h > 0 ? (scrollY / h).toFixed(4) : 0); };
+    addEventListener('scroll', set, { passive: true }); set();
+  }
+
+  /* ---------- 8. touch screens: cards swing in with a shine ---------- */
+  function swing() {
+    if (fine) return;
+    const els = $$('.mini, .project__shot');
+    els.forEach(el => el.classList.add('swing', 'tilt-shine'));
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in-view'); io.unobserve(e.target); } }), { threshold: .35 });
+    els.forEach(el => io.observe(el));
+  }
+
+  /* ---------- 9. phones: swipe carousel for More builds ---------- */
+  function carousel() {
+    const row = $('.minis'); if (!row) return;
+    const hint = document.createElement('p'); hint.className = 'swipe-hint'; hint.innerHTML = 'Swipe the repertoire <i>→</i>';
+    row.before(hint);
+    const dots = document.createElement('div'); dots.className = 'dots-row'; dots.setAttribute('aria-hidden', 'true');
+    const cards = $$('.mini', row); dots.innerHTML = cards.map(() => '<b></b>').join(''); row.after(dots);
+    const mark = () => {
+      const mid = row.scrollLeft + row.clientWidth / 2; let best = 0, bd = 1e9;
+      cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+      $$('b', dots).forEach((d, i) => d.classList.toggle('on', i === best));
+    };
+    let last = -1;
+    row.addEventListener('scroll', () => { mark(); const i = $$('b', dots).findIndex(d => d.classList.contains('on')); if (i !== last) { if (last !== -1) buzz(6); last = i; } }, { passive: true });
+    mark();
+  }
+
+  /* ---------- 10. phones: thumb dock ---------- */
+  function dock() {
+    const items = [['#stage', '♪', 'Stage'], ['#journey', '✧', 'Journey'], ['#work', '⌘', 'Work'], ['#contact', '✉', 'Contact']];
+    const d = document.createElement('nav'); d.className = 'dock'; d.setAttribute('aria-label', 'Quick sections');
+    d.innerHTML = items.map(([h, i, t]) => `<a href="${h}" data-dock><span>${i}</span>${t}</a>`).join('') +
+      '<button type="button" data-lights aria-pressed="false"><span>✦</span>Lights</button>';
+    document.body.appendChild(d);
+    d.addEventListener('click', e => {
+      const a = e.target.closest('[data-dock]'), l = e.target.closest('[data-lights]');
+      if (a) { e.preventDefault(); buzz(8); const t = $(a.getAttribute('href')); if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth' }), 260); }
+      if (l) { buzz(12); const btn = $('.lights-btn'); if (btn) btn.click(); l.setAttribute('aria-pressed', html.classList.contains('lights-on')); }
+    });
+    const secs = items.map(([h]) => $(h)).filter(Boolean);
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) $$('[data-dock]', d).forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+    }), { rootMargin: '-45% 0px -50% 0px' });
+    secs.forEach(s => io.observe(s));
+    let ly = scrollY;
+    addEventListener('scroll', () => { const y = scrollY; d.classList.toggle('is-hidden', y < innerHeight * .5 || (y > ly + 4 && y > innerHeight)); if (y < ly - 4) d.classList.remove('is-hidden'); ly = y; }, { passive: true });
+    d.classList.add('is-hidden');
+  }
+
+  const go = () => { particleName(); scramble(); sweeps(); tilt(); wipes(); sparks(); progress(); swing(); carousel(); dock(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   // the Playbill is built by beta.js; give its cards the same tilt
   setTimeout(() => tilt($('.pro') || document), 600);

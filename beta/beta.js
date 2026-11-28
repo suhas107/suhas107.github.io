@@ -199,7 +199,7 @@
         <a class="gbtn gbtn--solid" href="${r.resume}" target="_blank" rel="noopener">↓ Collect your stub: ${r.tab} resume</a>
       </div>`;
   }
-  pro.querySelectorAll('.ticket').forEach(b => b.addEventListener('click', () => showRole(b.dataset.role)));
+  pro.querySelectorAll('.ticket').forEach(b => b.addEventListener('click', () => { showRole(b.dataset.role); window.__buzz && window.__buzz(10); }));
   showRole('product');
 
   /* open / close */
