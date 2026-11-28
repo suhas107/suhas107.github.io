@@ -53,3 +53,4 @@
   .sweep, .wipe, .pname, .pname-hint { display: none; }
   .tilt { rotate: none; }
 }
+@media (pointer: coarse) { .sweep i { filter: none; opacity: .8; } }

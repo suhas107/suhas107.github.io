@@ -227,7 +227,7 @@
   const light = document.createElement('div');
   light.className = 'stagelight'; light.setAttribute('aria-hidden', 'true');
   const hint = document.createElement('div');
-  hint.className = 'lights-hint'; hint.textContent = 'Move to light the stage';
+  hint.className = 'lights-hint'; hint.textContent = matchMedia('(pointer: fine)').matches ? 'Move to light the stage' : 'Drag to light the stage';
   const lb = document.createElement('button');
   lb.className = 'lights-btn'; lb.type = 'button'; lb.setAttribute('aria-pressed', 'false'); lb.textContent = '✦ Stage lights';
   document.body.append(light, hint, lb);
@@ -238,6 +238,8 @@
   addEventListener('touchmove', e => { const t = e.touches[0]; if (t) move(t.clientX, t.clientY); }, { passive: true });
   light.style.setProperty('--r', Math.max(200, Math.min(320, innerWidth * .22)) + 'px');
   place();
+  const ready = () => html.classList.toggle('lights-ready', scrollY > innerHeight * .7 || html.classList.contains('lights-on'));
+  addEventListener('scroll', ready, { passive: true }); ready();
   lb.addEventListener('click', () => {
     const on = !html.classList.contains('lights-on');
     html.classList.toggle('lights-on', on);

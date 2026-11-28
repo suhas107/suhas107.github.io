@@ -276,3 +276,9 @@ a.pcard:hover { border-color: rgba(216, 178, 92, .6); }
 @media (prefers-reduced-motion: reduce) {
   .pro, .ticket, .ticket__stub, .rolebill.is-in, .faq .a, .mast__name { transition: none; animation: none; }
 }
+
+/* Stage-lights button appears only after the hero, so it never covers the hero buttons */
+.lights-btn { opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .4s, transform .4s var(--ease), border-color .3s, box-shadow .3s; }
+.lights-ready .lights-btn { opacity: 1; pointer-events: auto; transform: none; }
+@media (max-width: 560px) { .lights-btn { left: 12px; bottom: 12px; padding: .75em .95em; font-size: .64rem; } }
+@media (max-width: 560px) { .lights-hint { bottom: 70px; white-space: nowrap; font-size: .6rem; } }
