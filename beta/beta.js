@@ -258,30 +258,100 @@
 
   const gate = document.createElement('div');
   gate.className = 'gate'; gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-label', 'Choose your view');
+  const heroSrc = ($('.hero__media video') || {}).getAttribute ? $('.hero__media video').getAttribute('src') : '';
+  const heroPoster = heroSrc ? $('.hero__media video').getAttribute('poster') : '';
   gate.innerHTML = `
+    <div class="gate__bg" aria-hidden="true">
+      ${heroSrc ? `<video src="${heroSrc}" poster="${heroPoster}" autoplay muted loop playsinline preload="auto"></video>` : ''}
+      <div class="gate__beam gate__beam--l"></div><div class="gate__beam gate__beam--r"></div>
+      <canvas class="gate__dust"></canvas>
+      <div class="gate__drape gate__drape--l"></div><div class="gate__drape gate__drape--r"></div>
+      <div class="gate__valance"></div>
+      <div class="gate__floor"></div>
+    </div>
     <div class="gate__inner">
       <p class="eyebrow">Suhas Nethi <i>✦</i> Code by day. Stage by night.</p>
-      <h2 class="gate__title">Who's in the <span>audience?</span></h2>
+      <div class="marquee-sign">
+        <div class="bulbs" aria-hidden="true"></div>
+        <h2 class="gate__title">Who's in the <span>audience?</span></h2>
+      </div>
       <p class="gate__sub">Pick the version of me you came for. You can switch any time.</p>
       <div class="gate__choices">
-        <button class="gate__card gate__card--day" data-pick="recruiter">
+        <button class="gate__card gate__card--day" data-pick="recruiter" data-aim="-1">
+          <span class="gate__sun" aria-hidden="true"></span>
           <span class="gate__icon">☀</span><small>Day</small><b>I'm hiring</b>
           <p>The Playbill: role-fit, projects, resume and contact in 60 seconds. No scrolling through dance videos.</p>
         </button>
-        <button class="gate__card" data-pick="visitor">
+        <button class="gate__card gate__card--night" data-pick="visitor" data-aim="1">
+          <span class="gate__stars" aria-hidden="true">${Array.from({ length: 14 }, () => `<i style="left:${(Math.random() * 92 + 4).toFixed(1)}%;top:${(Math.random() * 80 + 6).toFixed(1)}%;animation-delay:${(Math.random() * 3).toFixed(2)}s;--s:${(Math.random() * 2 + 1.5).toFixed(1)}px"></i>`).join('')}</span>
           <span class="gate__icon">☾</span><small>Night</small><b>Just here for the show</b>
           <p>The full story: on stage, the Amrita years and the work, with the lights down.</p>
         </button>
       </div>
       <p class="gate__note">Recruiters: the 🎟 Recruiter view button is always in the top bar.</p>
-    </div>`;
+    </div>
+    <div class="gate__curtain" aria-hidden="true"><span></span><span></span></div>`;
   document.body.appendChild(gate);
   html.classList.add('pro-open');
+
+  /* marquee bulbs around the title, chasing */
+  const bulbs = $('.bulbs', gate);
+  const placeBulbs = () => {
+    const w = bulbs.offsetWidth, h = bulbs.offsetHeight, step = innerWidth < 600 ? 22 : 26;
+    const per = 2 * (w + h), n = Math.max(12, Math.round(per / step));
+    let out = '';
+    for (let k = 0; k < n; k++) {
+      let d = k / n * per, x, y;
+      if (d < w) { x = d; y = 0; } else if ((d -= w) < h) { x = w; y = d; } else if ((d -= h) < w) { x = w - d; y = h; } else { d -= w; x = 0; y = h - d; }
+      out += `<i style="left:${x}px;top:${y}px;animation-delay:${(-(k % 3) * .35).toFixed(2)}s"></i>`;
+    }
+    bulbs.innerHTML = out;
+  };
+  placeBulbs(); addEventListener('resize', placeBulbs);
+
+  /* rising gold dust */
+  const dust = $('.gate__dust', gate), dctx = dust.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let D = [], dw = 0, dh = 0, dpr = 1, alive = true;
+  const sizeDust = () => {
+    dpr = Math.min(2, devicePixelRatio || 1); dw = innerWidth; dh = innerHeight;
+    dust.width = dw * dpr; dust.height = dh * dpr;
+    const n = Math.round(Math.min(90, dw / 14));
+    D = Array.from({ length: n }, () => ({ x: Math.random() * dw, y: Math.random() * dh, r: Math.random() * 1.8 + .4, v: Math.random() * .35 + .12, w: Math.random() * 6.28, a: Math.random() * .6 + .25 }));
+  };
+  sizeDust(); addEventListener('resize', sizeDust);
+  const drawDust = t => {
+    if (!alive) return;
+    dctx.setTransform(dpr, 0, 0, dpr, 0, 0); dctx.clearRect(0, 0, dw, dh);
+    for (const p of D) {
+      p.y -= p.v; p.x += Math.sin(t / 1400 + p.w) * .25;
+      if (p.y < -10) { p.y = dh + 10; p.x = Math.random() * dw; }
+      dctx.globalAlpha = p.a * (.55 + .45 * Math.sin(t / 500 + p.w));
+      dctx.fillStyle = '#f6e0a4'; dctx.beginPath(); dctx.arc(p.x, p.y, p.r, 0, 6.283); dctx.fill();
+    }
+    if (!still) requestAnimationFrame(drawDust);
+  };
+  requestAnimationFrame(drawDust);
+
+  /* spotlights swing toward whichever card you're on */
+  gate.querySelectorAll('[data-aim]').forEach(b => {
+    const aim = () => gate.style.setProperty('--aim', b.dataset.aim);
+    b.addEventListener('pointerenter', aim); b.addEventListener('focus', aim);
+    b.addEventListener('pointerleave', () => gate.style.setProperty('--aim', 0));
+  });
+
+  /* pick: curtains close over the gate, then open on the chosen view */
+  let picked = false;
   gate.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
-    html.classList.remove('pro-open');
-    if (b.dataset.pick === 'recruiter') openPro(); else store.set('sn-who', 'visitor');
-    gate.classList.add('is-gone');
-    setTimeout(() => gate.remove(), 700);
+    if (picked) return; picked = true;
+    window.__buzz && window.__buzz(15);
+    gate.classList.add('is-closing');
+    setTimeout(() => {
+      html.classList.remove('pro-open');
+      if (b.dataset.pick === 'recruiter') openPro(); else store.set('sn-who', 'visitor');
+      gate.classList.add('is-opening');
+      setTimeout(() => { alive = false; gate.remove(); }, 1300);
+    }, still ? 0 : 650);
   }));
   setTimeout(() => $('[data-pick="recruiter"]', gate).focus({ preventScroll: true }), 50);
 })();
