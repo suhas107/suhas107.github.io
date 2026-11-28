@@ -16,6 +16,7 @@
     visitor: 'https://github.com/suhas107/VisitorPass',
     portfolabs: 'https://www.portfolabs.com',
     portfolabsCode: 'https://github.com/sandeshreddy2006/Portfolio-automation',
+    radius: 'https://github.com/Nearby-Events-Team/Nearby-Events',
     linkedin: 'https://www.linkedin.com/in/suhas-nethi',
     github: 'https://github.com/suhas107',
     email: 'mailto:suhasnethi107@gmail.com',
@@ -54,7 +55,7 @@
       pitch: 'Backend-leaning full-stack developer who ships with tests and monitoring.',
       points: [
         `${a(L.mylab, 'MyLab')}: Node.js/Express REST backend with React, JWT and TOTP 2FA, and scheduled email alerts.`,
-        'Radius (hackathon, team of 6): merged six modules into one Cloud Run service with 187 tests in CI, SLO alerts and a 239 ms p95.',
+        `${a(L.radius, 'Radius')} (hackathon, team of 6): merged six modules into one Cloud Run service with 187 tests in CI, SLO alerts and a 239 ms p95.`,
         `${a(L.visitor, 'VisitorPass')}: encrypted, signed QR passes (AES-256-GCM, RSA-OAEP), Argon2 hashing, RBAC and audit logs.`
       ],
       skills: ['Python', 'JavaScript', 'Node.js / Express', 'Flask / FastAPI', 'PostgreSQL', 'Google Cloud'],
@@ -179,7 +180,7 @@
         <a class="pcard" href="${L.mylab}" target="_blank" rel="noopener"><small>Internship</small><h4>MyLab</h4><p>One portal for a lab's people, projects and inventory, with dashboards, reports and daily alerts.</p><span class="go">Code →</span></a>
         <a class="pcard" href="${L.teardown}" target="_blank" rel="noopener"><small>Product</small><h4>LinkedIn Jobs teardown</h4><p>Data from 25 search results and Play Store reviews, a proposed fix and an A/B test plan.</p><span class="go">Read →</span></a>
         <a class="pcard" href="${L.portfolabs}" target="_blank" rel="noopener"><small>Team of 2 · AI · Live</small><h4>Portfolabs</h4><p>Live portfolio builder; Suhas built the editor, publishing, images and AI writing help.</p><span class="go">Visit live site →</span></a>
-        <div class="pcard"><small>Hackathon · team of 6</small><h4>Radius</h4><p>Events app on Google Cloud with AI poster-to-form, 187 tests in CI and SLO monitoring. Shortlisted.</p></div>
+        <a class="pcard" href="${L.radius}" target="_blank" rel="noopener"><small>Hackathon · team of 6</small><h4>Radius</h4><p>Events app on Google Cloud with AI poster-to-form, 187 tests in CI and SLO monitoring. Shortlisted.</p><span class="go">Code →</span></a>
         <a class="pcard" href="${L.casestudy}" target="_blank" rel="noopener"><small>Business analysis</small><h4>MyLab case study</h4><p>Requirements, user stories, process flows and success metrics behind MyLab.</p><span class="go">Read →</span></a>
       </div>
     </section>
