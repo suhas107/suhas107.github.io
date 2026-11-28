@@ -14,7 +14,8 @@
     ip: 'https://github.com/suhas107/IP-MANAGEMENT-portal',
     mylab: 'https://github.com/suhas107/laboratory-portal',
     visitor: 'https://github.com/suhas107/VisitorPass',
-    portfolabs: 'https://github.com/sandeshreddy2006/Portfolio-automation',
+    portfolabs: 'https://www.portfolabs.com',
+    portfolabsCode: 'https://github.com/sandeshreddy2006/Portfolio-automation',
     linkedin: 'https://www.linkedin.com/in/suhas-nethi',
     github: 'https://github.com/suhas107',
     email: 'mailto:suhasnethi107@gmail.com',
@@ -177,7 +178,7 @@
         <a class="pcard" href="${L.ip}" target="_blank" rel="noopener"><small>Internship · AI</small><h4>IP Assets</h4><p>Replaced the ICAR IP team's spreadsheets: expiry alerts, revenue tracking and a guarded Gemini assistant.</p><span class="go">Code →</span></a>
         <a class="pcard" href="${L.mylab}" target="_blank" rel="noopener"><small>Internship</small><h4>MyLab</h4><p>One portal for a lab's people, projects and inventory, with dashboards, reports and daily alerts.</p><span class="go">Code →</span></a>
         <a class="pcard" href="${L.teardown}" target="_blank" rel="noopener"><small>Product</small><h4>LinkedIn Jobs teardown</h4><p>Data from 25 search results and Play Store reviews, a proposed fix and an A/B test plan.</p><span class="go">Read →</span></a>
-        <a class="pcard" href="${L.portfolabs}" target="_blank" rel="noopener"><small>Team of 2 · AI</small><h4>Portfolabs</h4><p>Portfolio builder; Suhas built the editor, publishing, images and AI writing help.</p><span class="go">Code →</span></a>
+        <a class="pcard" href="${L.portfolabs}" target="_blank" rel="noopener"><small>Team of 2 · AI · Live</small><h4>Portfolabs</h4><p>Live portfolio builder; Suhas built the editor, publishing, images and AI writing help.</p><span class="go">Visit live site →</span></a>
         <div class="pcard"><small>Hackathon · team of 6</small><h4>Radius</h4><p>Events app on Google Cloud with AI poster-to-form, 187 tests in CI and SLO monitoring. Shortlisted.</p></div>
         <a class="pcard" href="${L.casestudy}" target="_blank" rel="noopener"><small>Business analysis</small><h4>MyLab case study</h4><p>Requirements, user stories, process flows and success metrics behind MyLab.</p><span class="go">Read →</span></a>
       </div>
