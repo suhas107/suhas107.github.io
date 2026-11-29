@@ -17,6 +17,7 @@
     portfolabs: 'https://www.portfolabs.com',
     portfolabsCode: 'https://github.com/sandeshreddy2006/Portfolio-automation',
     radius: 'https://github.com/Nearby-Events-Team/Nearby-Events',
+    olist: 'https://github.com/suhas107/ecommerce-delivery-analysis',
     linkedin: 'https://www.linkedin.com/in/suhas-nethi',
     github: 'https://github.com/suhas107',
     email: 'mailto:suhasnethi107@gmail.com',
@@ -43,11 +44,12 @@
       tab: 'Business Analyst',
       pitch: 'Turns messy processes into clear requirements and working systems.',
       points: [
+        `${a(L.olist, 'E-commerce delivery analysis')}: SQL and Power BI on 99K orders; late deliveries raise bad reviews from 9% to 54%, with ratings collapsing after a 3-day delay.`,
         `Moved two ICAR teams from paper files and spreadsheets to central systems (${a(L.mylab, 'MyLab')} and ${a(L.ip, 'IP Assets')}).`,
         `${a(L.casestudy, 'Full BA document')}: requirements traced to the client brief, user stories with acceptance criteria, before/after process flows.`,
         'Migrated existing records with a CSV import that checks every column, rejects duplicates and rolls back on any error.'
       ],
-      skills: ['Requirements', 'User stories', 'Process flows', 'SQL', 'Excel', 'Scrum'],
+      skills: ['SQL', 'Power BI & DAX', 'Requirements', 'User stories', 'Process flows', 'Excel'],
       resume: 'resume/Suhas_Nethi_Resume_Business_Analyst.pdf'
     },
     software: {
@@ -148,7 +150,7 @@
       <a class="pcard" href="${L.ip}" target="_blank" rel="noopener"><small>Internship · AI</small><h4>IP Assets</h4><p>Replaced the IP team's spreadsheets: expiry alerts, revenue tracking and a guarded Gemini assistant.</p><span class="go">Code →</span></a>
       <a class="pcard" href="${L.teardown}" target="_blank" rel="noopener"><small>Product</small><h4>LinkedIn Jobs teardown</h4><p>Evidence from 25 search results and Play Store reviews, a proposed fix and an A/B test plan.</p><span class="go">Read →</span></a>
       <a class="pcard" href="${L.radius}" target="_blank" rel="noopener"><small>Hackathon · team of 6</small><h4>Radius</h4><p>Events app on Google Cloud with AI poster-to-form, 187 tests in CI and SLO monitoring.</p><span class="go">Code →</span></a>
-      <a class="pcard" href="${L.mylab}" target="_blank" rel="noopener"><small>Internship</small><h4>MyLab</h4><p>One portal for a lab's people, projects and inventory, with dashboards, reports and alerts.</p><span class="go">Code →</span></a>
+      <a class="pcard" href="${L.olist}" target="_blank" rel="noopener"><small>Data analytics</small><h4>Bad-review analysis</h4><p>SQL + Power BI on 99K e-commerce orders: late delivery drives 1-2 star reviews; delay alerts before day 3.</p><span class="go">View analysis →</span></a>
       <a class="pcard" href="${L.casestudy}" target="_blank" rel="noopener"><small>Business analysis</small><h4>MyLab case study</h4><p>Requirements, user stories, process flows and success metrics behind MyLab.</p><span class="go">Read →</span></a>
     </div>
 
@@ -165,7 +167,7 @@
       <li class="credits__group">Toolkit</li>
       <li>Python · JavaScript · TypeScript · SQL<span class="dots"></span><span class="by">Languages</span></li>
       <li>Node.js · Express · Flask · FastAPI · React<span class="dots"></span><span class="by">Build</span></li>
-      <li>PostgreSQL · Google Cloud · Gemini · GitHub Actions<span class="dots"></span><span class="by">Data & cloud</span></li>
+      <li>PostgreSQL · Power BI · DAX · Google Cloud · Gemini<span class="dots"></span><span class="by">Data & cloud</span></li>
       <li>Requirements · User stories · Metrics · A/B tests<span class="dots"></span><span class="by">Product</span></li>
     </ul>
 
